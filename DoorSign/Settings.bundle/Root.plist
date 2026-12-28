@@ -7,7 +7,7 @@
 		<dict>
 			<key>Type</key><string>PSGroupSpecifier</string>
 			<key>Title</key><string>Door sign</string>
-			<key>FooterText</key><string>A name or IP address (doorsign.local or 192.168.1.50), with a port if it needs one. The app switches to it the next time you open it.</string>
+			<key>FooterText</key><string>A name or IP address (doorsign.lan or 192.168.1.50), with a port if it needs one. The app switches to it the next time you open it.</string>
 		</dict>
 		<dict>
 			<key>Type</key><string>PSTextFieldSpecifier</string>

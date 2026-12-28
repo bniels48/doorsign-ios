@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ServerSetupView: View {
     @Binding var server: String
-    @State private var draft = "doorsign.local"
+    @State private var draft = "doorsign.lan"
     @State private var error = ""
 
     var body: some View {
@@ -12,7 +12,7 @@ struct ServerSetupView: View {
                 Text("Door Sign").font(.system(size: 40, weight: .bold))
                 Text("Enter your sign's name or IP address on your home network.")
                     .foregroundStyle(.secondary)
-                TextField("doorsign.local", text: $draft)
+                TextField("doorsign.lan", text: $draft)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()

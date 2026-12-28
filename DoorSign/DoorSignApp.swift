@@ -63,7 +63,7 @@ struct SignTabs: View {
 enum ServerStore {
     static let key = "serverAddress"
 
-    /// Accepts "doorsign.local", "192.168.1.50:8080" or a full http(s) URL and returns the sign's base URL.
+    /// Accepts "doorsign.lan", "192.168.1.50:8080" or a full http(s) URL and returns the sign's base URL.
     static func url(from text: String) -> URL? {
         var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return nil }
