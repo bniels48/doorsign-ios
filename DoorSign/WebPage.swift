@@ -6,17 +6,21 @@ import WebKit
 struct WebPage: UIViewControllerRepresentable {
     let url: URL
     let onChangeServer: () -> Void
+    var isDisplay = false                   // the live copy of the sign: no scrolling, a tap is reported to the app
+    var onTap: () -> Void = {}
 
     func makeUIViewController(context: Context) -> WebPageController {
-        WebPageController(url: url, onChangeServer: onChangeServer)
+        WebPageController(url: url, onChangeServer: onChangeServer, isDisplay: isDisplay, onTap: onTap)
     }
 
     func updateUIViewController(_ controller: WebPageController, context: Context) {}
 }
 
-final class WebPageController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+final class WebPageController: UIViewController, WKNavigationDelegate, WKUIDelegate, UIGestureRecognizerDelegate {
     private let startURL: URL
     private let onChangeServer: () -> Void
+    private let isDisplay: Bool
+    private let onTap: () -> Void
     private var webView: WKWebView!
     private let refresh = UIRefreshControl()
     private let errorView = UIStackView()
@@ -24,9 +28,11 @@ final class WebPageController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     static let background = UIColor(red: 0x14 / 255, green: 0x16 / 255, blue: 0x1a / 255, alpha: 1)
 
-    init(url: URL, onChangeServer: @escaping () -> Void) {
+    init(url: URL, onChangeServer: @escaping () -> Void, isDisplay: Bool, onTap: @escaping () -> Void) {
         self.startURL = url
         self.onChangeServer = onChangeServer
+        self.isDisplay = isDisplay
+        self.onTap = onTap
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -59,7 +65,7 @@ final class WebPageController: UIViewController, WKNavigationDelegate, WKUIDeleg
               meta.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
               // The tab bar replaces the links between pages.
               var style = document.createElement('style');
-              style.textContent = 'a[href="/"], a[href="/config"], a[href="/themes"] { display: none !important; }';
+              style.textContent = 'a[href="/"], a[href="/config"], a[href="/themes"], a[href="/view"] { display: none !important; }';
               document.head.appendChild(style);
             })();
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
@@ -77,15 +83,23 @@ final class WebPageController: UIViewController, WKNavigationDelegate, WKUIDeleg
         view.addSubview(webView)
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            webView.bottomAnchor.constraint(equalTo: isDisplay ? view.safeAreaLayoutGuide.bottomAnchor : view.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
 
-        // Pull down to reload, on every page.
+        // Pull down to reload (not on the display, which refreshes itself).
         refresh.tintColor = UIColor(named: "AccentColor")
         refresh.addTarget(self, action: #selector(reload), for: .valueChanged)
-        webView.scrollView.refreshControl = refresh
+        if isDisplay {
+            webView.scrollView.isScrollEnabled = false
+            view.backgroundColor = .black
+            let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
+            tap.delegate = self
+            webView.addGestureRecognizer(tap)
+        } else {
+            webView.scrollView.refreshControl = refresh
+        }
 
         // Two-finger long press: app menu (reload, change server).
         let press = UILongPressGestureRecognizer(target: self, action: #selector(showMenu(_:)))
@@ -95,6 +109,10 @@ final class WebPageController: UIViewController, WKNavigationDelegate, WKUIDeleg
         buildErrorView()
         webView.load(URLRequest(url: startURL))
     }
+
+    @objc private func tapped() { if errorView.isHidden { onTap() } }
+
+    func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
     @objc private func reload() {
         errorView.isHidden = true

@@ -4,7 +4,8 @@ A companion app for [netbook-onair-sign](https://github.com/bniels48/netbook-ona
 
 ## Features
 
-- Three tabs: **Control** (put up a status message), **Themes** and **Settings**
+- Four tabs: **Control** (put up a status message), **Themes**, **Settings** and **View**
+- **View** is a live copy of the sign's screen. The phone or tablet stays awake while it's open, so it works as a desk display, and a tap switches full screen on and off
 - Asks for your sign's address once (`doorsign.local`, an IP address or a full URL)
 - Change the address later in the app's menu or in the iOS Settings app, under Door Sign
 - Opens on the tab you used last, and each tab keeps its place, so half-typed settings survive a look at another tab

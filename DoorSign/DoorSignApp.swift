@@ -25,13 +25,31 @@ struct SignTabs: View {
     let server: URL
     let onChangeServer: () -> Void
     @AppStorage("tab") private var tab = 0      // open where you left off
+    @State private var fullScreen = false       // View tab: hide the tab bar and status bar
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         TabView(selection: $tab) {
             page("/").tabItem { Label("Control", systemImage: "dot.radiowaves.left.and.right") }.tag(0)
             page("/themes").tabItem { Label("Themes", systemImage: "paintpalette") }.tag(1)
             page("/config").tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
+            WebPage(url: server.appendingPathComponent("/view"), onChangeServer: onChangeServer,
+                    isDisplay: true, onTap: { withAnimation { fullScreen.toggle() } })
+                .ignoresSafeArea(.container, edges: .bottom)
+                .background(Color.black.ignoresSafeArea())
+                .toolbar(fullScreen ? .hidden : .visible, for: .tabBar)
+                .tabItem { Label("View", systemImage: "display") }.tag(3)
         }
+        .statusBarHidden(fullScreen && tab == 3)
+        .persistentSystemOverlays(fullScreen && tab == 3 ? .hidden : .automatic)
+        .onAppear(perform: keepAwake)
+        .onChange(of: tab) { _ in keepAwake() }
+        .onChange(of: phase) { _ in keepAwake() }
+    }
+
+    /// The View tab doubles as a desk display, so the screen stays on while it's showing. Only then.
+    private func keepAwake() {
+        UIApplication.shared.isIdleTimerDisabled = tab == 3 && phase == .active
     }
 
     private func page(_ path: String) -> some View {
